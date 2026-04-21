@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Réception de Pacs — Organisation complète</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --ink-soft: #555;
+    --ink-faint: #999;
+    --cream: #faf8f4;
+    --warm: #f2ede4;
+    --border: #e0d9ce;
+    --accent: #7a5c3a;
+    --accent-light: #f0e8db;
+    --green: #3d6b4a;
+    --green-light: #e8f2eb;
+    --red: #8b3a3a;
+    --red-light: #f5e8e8;
+    --amber: #8b6c3a;
+    --amber-light: #f5eedb;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 3rem 2rem 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(255,255,255,0.015) 40px, rgba(255,255,255,0.015) 80px);
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    position: relative;
+  }
+  header h1 em {
+    font-style: italic;
+    color: #c9a97a;
+  }
+  header p {
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    position: relative;
+  }
+  .header-badges {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .header-badge {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 99px;
+    color: rgba(255,255,255,0.75);
+  }
+
+  /* BUDGET BAR */
+  .budget-banner {
+    background: var(--accent);
+    color: white;
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .budget-banner-left { font-size: 0.85rem; font-weight: 500; opacity: 0.85; }
+  .budget-banner-total { font-family: 'Playfair Display', serif; font-size: 1.6rem; }
+  .budget-bar-wrap { flex: 1; min-width: 200px; }
+  .budget-bar-track { height: 6px; background: rgba(255,255,255,0.2); border-radius: 3px; overflow: hidden; }
+  .budget-bar-fill { height: 100%; background: #c9a97a; border-radius: 3px; width: 99%; }
+  .budget-bar-label { font-size: 0.7rem; opacity: 0.7; margin-top: 4px; }
+
+  /* NAV */
+  nav {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  nav button {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 1rem 1.1rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+    letter-spacing: 0.02em;
+  }
+  nav button:hover { color: var(--ink); }
+  nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* MAIN */
+  main { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* SECTIONS */
+  .section { display: none; animation: fadeIn 0.25s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .section-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+  }
+  .section-cost {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--accent);
+  }
+
+  /* CARDS */
+  .card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 0.85rem 1.25rem;
+    background: var(--warm);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-body { padding: 0; }
+
+  /* TABLES */
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  thead tr { background: var(--ink); }
+  thead th {
+    padding: 0.65rem 1.1rem;
+    text-align: left;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.8);
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--cream); }
+  tbody td { padding: 0.7rem 1.1rem; color: var(--ink); line-height: 1.5; }
+  tbody td:last-child { color: var(--ink-soft); }
+  .td-main { font-weight: 400; }
+  .td-sub { font-size: 0.78rem; color: var(--ink-faint); display: block; margin-top: 2px; }
+  .td-price { font-weight: 500; color: var(--ink) !important; text-align: right; white-space: nowrap; }
+  .td-status { text-align: center; }
+
+  /* CHECKBOX */
+  .check-row { display: flex; align-items: flex-start; gap: 0.85rem; padding: 0.75rem 1.1rem; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.15s; }
+  .check-row:last-child { border-bottom: none; }
+  .check-row:hover { background: var(--cream); }
+  .check-row input[type="checkbox"] { margin-top: 2px; flex-shrink: 0; width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+  .check-row label { font-size: 0.88rem; cursor: pointer; line-height: 1.5; }
+  .check-row label span { font-size: 0.78rem; color: var(--ink-faint); display: block; }
+  .check-row.done label { text-decoration: line-through; color: var(--ink-faint); }
+  .check-row.done label span { text-decoration: line-through; }
+
+  /* PROGRESS */
+  .progress-wrap { margin-bottom: 1.5rem; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--ink-soft); margin-bottom: 6px; }
+  .progress-track { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--green); border-radius: 3px; transition: width 0.3s ease; }
+
+  /* NOTE */
+  .note {
+    font-size: 0.82rem;
+    color: var(--amber);
+    background: var(--amber-light);
+    border-left: 3px solid var(--amber);
+    padding: 0.65rem 1rem;
+    margin: 0.75rem 1.1rem;
+    border-radius: 0 4px 4px 0;
+    line-height: 1.6;
+  }
+
+  /* TOTAL ROW */
+  .total-card {
+    background: var(--ink);
+    color: white;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+  }
+  .total-card span:first-child { font-size: 0.85rem; font-weight: 500; opacity: 0.8; }
+  .total-card span:last-child { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: #c9a97a; }
+
+  /* BUDGET TABLE */
+  .budget-section { margin-bottom: 1rem; }
+  .budget-item { display: flex; justify-content: space-between; align-items: baseline; padding: 0.75rem 1.1rem; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+  .budget-item:last-child { border-bottom: none; }
+  .budget-item-name { color: var(--ink); }
+  .budget-item-sub { font-size: 0.76rem; color: var(--ink-faint); display: block; }
+  .budget-item-val { font-weight: 500; color: var(--ink); white-space: nowrap; margin-left: 1rem; }
+  .budget-total { background: var(--green); color: white; }
+  .budget-total .budget-item-name { color: white; font-weight: 500; }
+  .budget-total .budget-item-val { color: #c9f0d4; font-family: 'Playfair Display', serif; font-size: 1.2rem; }
+
+  /* STEPS */
+  .steps { padding: 0.5rem 0; }
+  .step { display: flex; gap: 1rem; padding: 0.7rem 1.1rem; border-bottom: 1px solid var(--border); align-items: flex-start; }
+  .step:last-child { border-bottom: none; }
+  .step-num { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: white; font-size: 0.7rem; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .step-text { font-size: 0.87rem; line-height: 1.55; }
+
+  /* GRID 2 */
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+  .stat-card { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; }
+  .stat-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-faint); margin-bottom: 4px; }
+  .stat-val { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--ink); }
+  .stat-sub { font-size: 0.75rem; color: var(--ink-faint); margin-top: 2px; }
+
+  /* BADGE */
+  .badge { display: inline-block; font-size: 0.68rem; font-weight: 500; padding: 2px 8px; border-radius: 99px; margin-left: 6px; letter-spacing: 0.04em; vertical-align: middle; }
+  .b-grill { background: #fde8d8; color: #7a3a10; }
+  .b-brasero { background: #fde8d8; color: #7a3a10; }
+  .b-plancha { background: #fdf0d8; color: #7a5010; }
+  .b-veille { background: var(--green-light); color: var(--green); }
+  .b-commun { background: #ede8fd; color: #3a2a8b; }
+
+  /* FOOTER */
+  footer { text-align: center; padding: 2rem; font-size: 0.75rem; color: var(--ink-faint); border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Réception de <em>Pacs</em></h1>
+  <p>Organisation complète · 30 personnes · Extérieur · Champêtre</p>
+  <div class="header-badges">
+    <span class="header-badge">Cocktail buffet</span>
+    <span class="header-badge">Après-midi + soirée</span>
+    <span class="header-badge">Brasero & plancha</span>
+    <span class="header-badge">Budget 500 €</span>
+  </div>
+</header>
+
+<div class="budget-banner">
+  <div>
+    <div class="budget-banner-left">Budget total estimé</div>
+    <div class="budget-banner-total">~495 €</div>
+  </div>
+  <div class="budget-bar-wrap">
+    <div class="budget-bar-track"><div class="budget-bar-fill"></div></div>
+    <div class="budget-bar-label">495 € sur 500 € — marge ~5 €</div>
+  </div>
+</div>
+
+<nav id="nav">
+  <button class="active" onclick="show('checklist', this)">Checklist</button>
+  <button onclick="show('aperitif', this)">Apéritif</button>
+  <button onclick="show('grill', this)">Buffet grill</button>
+  <button onclick="show('dessert', this)">Dessert</button>
+  <button onclick="show('boissons', this)">Boissons</button>
+  <button onclick="show('deco', this)">Déco</button>
+  <button onclick="show('budget', this)">Budget</button>
+</nav>
+
+<main>
+
+<!-- ══════════ CHECKLIST ══════════ -->
+<div id="checklist" class="section active">
+  <div class="section-header">
+    <h2>Checklist générale</h2>
+    <span id="check-count" style="font-size:0.85rem;color:var(--ink-soft);">0 / 17 complétées</span>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="check-progress" style="width:0%"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-header">À faire maintenant</div>
+    <div class="card-body" id="checklist-items">
+      <div class="check-row" onclick="toggleCheck(this)"><input type="checkbox"><label>Choisir la date exacte <span>Vérifier les disponibilités des proches</span></label></div>
+      <div class="check-row" onclick="toggleCheck(this)"><input type="checkbox"><label>Confirmer le lieu extérieur <span>Jardin privé, parc, terrain d'un proche ?</span></label></div>
+      <div class="check-row" onclick="toggleCheck(this)"><input type="checkbox"><label>Définir la liste des invités (cible 30) <span>Affiner pour tenir le budget</span></label></div>
+      <div class="check-row" onclick="toggleCheck(this)"><input type="checkbox"><label>Envoyer les save-the-dates <span>SMS suffit pour ce délai</span></label></div>
+      <div class="check-row" onclick="toggleCheck(this)"><input type="checkbox"><label>Commander la pièce montée <span>Minimum 3 semaines à l'avance — contacter 2–3 pâtisseries</span></label></div>
+      <div class="check-row" onclick="toggleCheck(this)"><input type="checkbox"><label>Prévoir plan B pluie <span>Tente / bâche ~60–80 € à louer ou emprunter</span></label></div>
+      <div class="check-row" onclick="toggleCheck(this)"><input type="checkbox"><label>Tables, chaises, nappes lin/jute <span>Emprunt ou location</span></label></div>
+      <div class="check-row" onclick="toggleCheck(this)"><input type="checkbox"><label>Acheter guirlandes LED + photophores <span>Guirlandes solaires privilégiées — évitent les rallonges</span></label></div>
+      <div class="check-row" onclick="toggleCheck(this)"><input type="checkbox"><label>Acheter fleurs séchées + bocaux déco <span>Action, Noz ou en ligne</span></label></div>
+      <div class="check-row" onclick="toggleCheck(this)"><input type="checkbox"><label>Désigner un grillmaster <span>1 personne dédiée pour brasero + plancha</span></label></div>
+      <div class="check-row" onclick="toggleCheck(this)"><input type="checkbox"><label>Désigner un photographe parmi les invités <span>Pas besoin de pro</span></label></div>
+      <div class="check-row" onclick="toggleCheck(this)"><input type="checkbox"><label>Courses générales (J-3) <span>Boissons, sauces, matériel jetable</span></label></div>
+      <div class="check-row" onclick="toggleCheck(this)"><input type="checkbox"><label>Préparer marinades viande (J-1) <span>Poulet et bœuf séparément — 12–24h au frigo</span></label></div>
+      <div class="check-row" onclick="toggleCheck(this)"><input type="checkbox"><label>Préparer brochettes légumes (J-1) <span>Marinade herbes/huile — prêtes à cuire</span></label></div>
+      <div class="check-row" onclick="toggleCheck(this)"><input type="checkbox"><label>Préparer salade de fruits (J-1) <span>Sans la menthe — filmer et réfrigérer</span></label></div>
+      <div class="check-row" onclick="toggleCheck(this)"><input type="checkbox"><label>Confirmer les présences (J-2) <span>Dernier décompte pour ajuster les quantités</span></label></div>
+      <div class="check-row" onclick="toggleCheck(this)"><input type="checkbox"><label>Mettre vins + bières au frais (J-1) <span>Sortir le rosé et blanc bien froids</span></label></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ APÉRITIF ══════════ -->
+<div id="aperitif" class="section">
+  <div class="section-header">
+    <h2>Apéritif</h2>
+    <span class="section-cost">~95 €</span>
+  </div>
+  <div class="grid2">
+    <div class="stat-card"><div class="stat-label">Durée</div><div class="stat-val">~1h</div><div class="stat-sub">À l'arrivée des invités</div></div>
+    <div class="stat-card"><div class="stat-label">Cocktail</div><div class="stat-val">~9 L</div><div class="stat-sub">Sans alcool + rhum à côté</div></div>
+    <div class="stat-card"><div class="stat-label">Verrines</div><div class="stat-val">60 pcs</div></div>
+    <div class="stat-card"><div class="stat-label">Toasts</div><div class="stat-val">90 pcs</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Cocktail pétillant gingembre citron vert</div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>Ingrédient</th><th>Quantité</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td class="td-main">Ginger beer (pétillant)</td><td>4 × 1 L</td><td>Base commune sans alcool</td></tr>
+          <tr><td class="td-main">Citron vert — jus pressé</td><td>20 cl (~8 citrons)</td><td>Presser la veille</td></tr>
+          <tr><td class="td-main">Sirop de sucre de canne</td><td>20 cl</td><td>Équilibre l'acidité</td></tr>
+          <tr><td class="td-main">Menthe fraîche</td><td>2 bottes</td><td>En garniture dans les verres</td></tr>
+          <tr><td class="td-main">Glaçons</td><td>3 kg</td><td>Prévoir large en extérieur</td></tr>
+          <tr><td class="td-main">Rhum blanc (optionnel)</td><td>1 bouteille 70 cl</td><td>À poser à côté — chacun dose</td></tr>
+        </tbody>
+      </table>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-text">Presser les citrons verts + mélanger avec le sirop — la veille</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-text">Au service : verser base citron/sirop + ginger beer bien froide dans un grand pichet</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-text">Ajouter glaçons + feuilles de menthe</div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-text">Poser le rhum à côté — libre-service</div></div>
+      </div>
+      <div class="note">Ne mélanger le ginger beer qu'au dernier moment pour conserver le pétillant.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Grignotage sec <span style="font-size:0.75rem;color:var(--ink-faint);font-weight:400;text-transform:none">~11 €</span></div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>Article</th><th>Quantité</th><th style="text-align:right">Coût</th></tr></thead>
+        <tbody>
+          <tr><td class="td-main">Chips variétés (3–4 bols)</td><td>3 × 200 g</td><td class="td-price">~5 €</td></tr>
+          <tr><td class="td-main">Cacahuètes / noix de cajou</td><td>400 g</td><td class="td-price">~3 €</td></tr>
+          <tr><td class="td-main">Olives marinées</td><td>400 g</td><td class="td-price">~3 €</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Verrines fraîcheur — 60 pièces <span style="font-size:0.75rem;color:var(--ink-faint);font-weight:400;text-transform:none">~18 €</span></div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>Article</th><th>Quantité</th><th style="text-align:right">Coût</th></tr></thead>
+        <tbody>
+          <tr><td class="td-main">Houmous</td><td>400 g (~20 verrines)</td><td class="td-price">~3 €</td></tr>
+          <tr><td class="td-main">Guacamole</td><td>400 g (~20 verrines)</td><td class="td-price">~4 €</td></tr>
+          <tr><td class="td-main">Tzatziki</td><td>400 g (~20 verrines)</td><td class="td-price">~3 €</td></tr>
+          <tr><td class="td-main">Crudités (carottes, concombre, céleri)</td><td>Assortiment</td><td class="td-price">~4 €</td></tr>
+          <tr><td class="td-main">Verrines plastiques + mini-cuillères</td><td>60 pcs</td><td class="td-price">~4 €</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Toasts garnis — 90 pièces <span style="font-size:0.75rem;color:var(--ink-faint);font-weight:400;text-transform:none">~20 €</span></div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>Article</th><th>Quantité</th><th style="text-align:right">Coût</th></tr></thead>
+        <tbody>
+          <tr><td class="td-main">Pain de mie / baguettes grillées</td><td>2–3 pains</td><td class="td-price">~4 €</td></tr>
+          <tr><td class="td-main">Rillettes</td><td>200 g</td><td class="td-price">~3 €</td></tr>
+          <tr><td class="td-main">Tapenade verte + noire</td><td>2 × 180 g</td><td class="td-price">~5 €</td></tr>
+          <tr><td class="td-main">Fromage frais + herbes</td><td>2 × 150 g</td><td class="td-price">~4 €</td></tr>
+          <tr><td class="td-main">Saumon fumé</td><td>100 g</td><td class="td-price">~4 €</td></tr>
+        </tbody>
+      </table>
+      <div class="note">Préparer les toasts à l'avance, filmer et sortir 15 min avant le service.</div>
+    </div>
+  </div>
+  <div class="total-card"><span>Total apéritif</span><span>~95 €</span></div>
+</div>
+
+<!-- ══════════ BUFFET GRILL ══════════ -->
+<div id="grill" class="section">
+  <div class="section-header">
+    <h2>Buffet grill</h2>
+    <span class="section-cost">~115 €</span>
+  </div>
+  <div class="grid2">
+    <div class="stat-card"><div class="stat-label">Saucisses</div><div class="stat-val">2,6 kg</div><div class="stat-sub">~78 mini-pièces</div></div>
+    <div class="stat-card"><div class="stat-label">Brochettes légumes</div><div class="stat-val">~30 pcs</div><div class="stat-sub">Brasero</div></div>
+    <div class="stat-card"><div class="stat-label">Brochettes viande</div><div class="stat-val">~50 pcs</div><div class="stat-sub">Poulet + bœuf</div></div>
+    <div class="stat-card"><div class="stat-label">Viande totale</div><div class="stat-val">~5 kg</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Saucisses <span class="badge b-plancha">plancha</span></div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>Produit</th><th>Quantité</th><th>Mini-pièces</th><th style="text-align:right">Coût</th></tr></thead>
+        <tbody>
+          <tr><td class="td-main">Chipolatas coupées en 3</td><td>1 kg</td><td>~30 pièces</td><td class="td-price">~8 €</td></tr>
+          <tr><td class="td-main">Merguez coupées en 3</td><td>800 g</td><td>~24 pièces</td><td class="td-price">~7 €</td></tr>
+          <tr><td class="td-main">Saucisse de Toulouse coupée en 3</td><td>800 g</td><td>~24 pièces</td><td class="td-price">~6 €</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Brochettes légumes <span class="badge b-brasero">brasero</span> — 30 brochettes</div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>Légume</th><th>Quantité</th><th>Préparation</th><th style="text-align:right">Coût</th></tr></thead>
+        <tbody>
+          <tr><td class="td-main">Courgette</td><td>4 pcs (~600 g)</td><td>Rondelles 1,5 cm</td><td class="td-price">~2 €</td></tr>
+          <tr><td class="td-main">Poivron rouge + jaune</td><td>4 pcs (~600 g)</td><td>Gros cubes</td><td class="td-price">~4 €</td></tr>
+          <tr><td class="td-main">Champignons de Paris</td><td>500 g</td><td>Entiers ou coupés</td><td class="td-price">~3 €</td></tr>
+          <tr><td class="td-main">Tomates cerises</td><td>300 g</td><td>Entières</td><td class="td-price">~2 €</td></tr>
+          <tr><td class="td-main">Oignon rouge</td><td>3 pcs (~300 g)</td><td>Quartiers</td><td class="td-price">~1 €</td></tr>
+          <tr><td class="td-main">Huile d'olive + épices marinade</td><td>—</td><td>Herbes de Provence, ail, sel</td><td class="td-price">~4 €</td></tr>
+        </tbody>
+      </table>
+      <div class="note">Préparer la veille — mariner une nuit pour un goût optimal.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Brochettes viande <span class="badge b-brasero">brasero</span> — ~50 brochettes</div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>Viande</th><th>Quantité</th><th>Cuisson</th><th style="text-align:right">Coût</th></tr></thead>
+        <tbody>
+          <tr><td class="td-main">Filets de poulet (cubes 3 cm)</td><td>1,2 kg</td><td>8–10 min, bien cuit à cœur</td><td class="td-price">~12 €</td></tr>
+          <tr><td class="td-main">Rumsteak / faux-filet (cubes 3 cm)</td><td>1 kg</td><td>5–7 min, rosé à cœur</td><td class="td-price">~15 €</td></tr>
+        </tbody>
+      </table>
+      <div class="card-header" style="margin-top:0;border-top:1px solid var(--border);">Marinade orientale <span class="badge b-commun">commune aux deux</span></div>
+      <table>
+        <thead><tr><th>Ingrédient</th><th>Quantité</th></tr></thead>
+        <tbody>
+          <tr><td class="td-main">Huile d'olive</td><td>6 c. à soupe</td></tr>
+          <tr><td class="td-main">Cumin en poudre</td><td>2 c. à café</td></tr>
+          <tr><td class="td-main">Paprika fumé</td><td>2 c. à café</td></tr>
+          <tr><td class="td-main">Coriandre moulue</td><td>1 c. à café</td></tr>
+          <tr><td class="td-main">Ail en poudre (ou 3 gousses)</td><td>1 c. à café</td></tr>
+          <tr><td class="td-main">Jus de citron vert</td><td>2 citrons</td></tr>
+          <tr><td class="td-main">Sel + poivre</td><td>À goût</td></tr>
+        </tbody>
+      </table>
+      <div class="note">Mariner séparément 12–24h au frigo. Alterner poulet + bœuf sur une même brochette pour simplifier le service.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Sauces & accompagnements</div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>Article</th><th>Quantité</th></tr></thead>
+        <tbody>
+          <tr><td class="td-main">Moutarde + ketchup + sauce BBQ</td><td>2–3 petits pots</td></tr>
+          <tr><td class="td-main">Aïoli / mayo à l'ail</td><td>1 bol</td></tr>
+          <tr><td class="td-main">Pain de campagne tranché</td><td>2 pains</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Matériel grill</div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>Article</th><th>Quantité</th></tr></thead>
+        <tbody>
+          <tr><td class="td-main">Pics à brochette bois <span class="td-sub">Tremper 30 min dans l'eau avant cuisson</span></td><td>80–100 pcs</td></tr>
+          <tr><td class="td-main">Huile d'olive (marinades + plancha)</td><td>50 cl</td></tr>
+          <tr><td class="td-main">Pinces de cuisine</td><td>2 paires</td></tr>
+          <tr><td class="td-main">Planche / ardoise de service</td><td>2</td></tr>
+          <tr><td class="td-main">Plateau récupération graisses plancha</td><td>1</td></tr>
+          <tr><td class="td-main">Assiettes jetables + couverts</td><td>35 sets</td></tr>
+          <tr><td class="td-main">Serviettes</td><td>100 pcs</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="total-card"><span>Total buffet salé grill</span><span>~115 €</span></div>
+</div>
+
+<!-- ══════════ DESSERT ══════════ -->
+<div id="dessert" class="section">
+  <div class="section-header">
+    <h2>Dessert</h2>
+    <span class="section-cost">~115 €</span>
+  </div>
+  <div class="grid2">
+    <div class="stat-card"><div class="stat-label">Pièce montée</div><div class="stat-val">30 pers.</div><div class="stat-sub">Choux caramel filé</div></div>
+    <div class="stat-card"><div class="stat-label">Commande</div><div class="stat-val">J-21</div><div class="stat-sub">Minimum 3 semaines avant</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Pièce montée — commande pâtisserie</div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>Détail</th><th>Info</th></tr></thead>
+        <tbody>
+          <tr><td class="td-main">Type</td><td>Choux caramel filé — crème pâtissière vanille</td></tr>
+          <tr><td class="td-main">Personnes</td><td>30</td></tr>
+          <tr><td class="td-main">Coût estimé</td><td>~80–120 € selon pâtissier</td></tr>
+          <tr><td class="td-main">Délai commande</td><td>Minimum 3 semaines à l'avance</td></tr>
+          <tr><td class="td-main">Transport</td><td>À plat, au frais — ou livraison</td></tr>
+          <tr><td class="td-main">Conservation</td><td>À l'abri du soleil en extérieur — sortir au moment du service</td></tr>
+        </tbody>
+      </table>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-text">Contacter 2–3 pâtisseries locales pour comparer les prix et disponibilités</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-text">Préciser : 30 personnes, choux caramel, date et heure de retrait ou livraison</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-text">Prévoir un transport à plat (coffre dégagé) — éviter toute secousse</div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-text">Sortir au moment de la découpe (~19h) — moment fort de la fête</div></div>
+      </div>
+      <div class="note">Levier budget : une version à 70–80 € existe chez certains artisans — cela dégage 20–30 € pour la déco.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Salade de fruits de saison <span style="font-size:0.75rem;color:var(--ink-faint);font-weight:400;text-transform:none">~15 €</span></div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>Article</th><th>Quantité</th></tr></thead>
+        <tbody>
+          <tr><td class="td-main">Fraises</td><td>500 g</td></tr>
+          <tr><td class="td-main">Melon</td><td>2 pcs</td></tr>
+          <tr><td class="td-main">Raisin blanc ou noir</td><td>500 g</td></tr>
+          <tr><td class="td-main">Pêches / nectarines</td><td>6 pcs</td></tr>
+          <tr><td class="td-main">Menthe fraîche + jus de citron + sucre</td><td>Sirop léger</td></tr>
+        </tbody>
+      </table>
+      <div class="note">Préparer la veille sans la menthe. Filmer et réfrigérer. Ajouter la menthe au dernier moment.</div>
+    </div>
+  </div>
+  <div class="total-card"><span>Total dessert</span><span>~115 €</span></div>
+</div>
+
+<!-- ══════════ BOISSONS ══════════ -->
+<div id="boissons" class="section">
+  <div class="section-header">
+    <h2>Boissons soirée</h2>
+    <span class="section-cost">~115 €</span>
+  </div>
+  <div class="grid2">
+    <div class="stat-card"><div class="stat-label">Vins</div><div class="stat-val">15 btl</div><div class="stat-sub">Blanc + rosé + rouge</div></div>
+    <div class="stat-card"><div class="stat-label">Bières</div><div class="stat-val">36 u.</div><div class="stat-sub">Blonde + variétés</div></div>
+    <div class="stat-card"><div class="stat-label">Softs + eau</div><div class="stat-val">~18 L</div></div>
+    <div class="stat-card"><div class="stat-label">Base vin</div><div class="stat-val">1/3 btl</div><div class="stat-sub">Par personne / 2h</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Vins <span style="font-size:0.75rem;color:var(--ink-faint);font-weight:400;text-transform:none">~75 €</span></div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>Vin</th><th>Quantité</th><th>Notes</th><th style="text-align:right">Coût</th></tr></thead>
+        <tbody>
+          <tr><td class="td-main">Vin blanc sec (IGP)</td><td>5 btl × 75 cl</td><td>~5 €/btl</td><td class="td-price">~25 €</td></tr>
+          <tr><td class="td-main">Rosé (Côtes de Provence / IGP)</td><td>6 btl × 75 cl</td><td>Le plus demandé</td><td class="td-price">~30 €</td></tr>
+          <tr><td class="td-main">Rouge léger (Beaujolais / Pays d'Oc)</td><td>4 btl × 75 cl</td><td>~5 €/btl</td><td class="td-price">~20 €</td></tr>
+        </tbody>
+      </table>
+      <div class="note">Grand Frais ou Lidl Grenoble — excellents IGP à 4–6 €/btl. Mettre au frais la veille.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Bières <span style="font-size:0.75rem;color:var(--ink-faint);font-weight:400;text-transform:none">~25 €</span></div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>Article</th><th>Quantité</th><th style="text-align:right">Coût</th></tr></thead>
+        <tbody>
+          <tr><td class="td-main">Bières blondes (pack 24 × 33 cl)</td><td>1 pack</td><td class="td-price">~15 €</td></tr>
+          <tr><td class="td-main">Bières variétés / IPA (pack 12)</td><td>1 pack</td><td class="td-price">~10 €</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Softs & eaux <span style="font-size:0.75rem;color:var(--ink-faint);font-weight:400;text-transform:none">~15 €</span></div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>Article</th><th>Quantité</th><th style="text-align:right">Coût</th></tr></thead>
+        <tbody>
+          <tr><td class="td-main">Eau plate (pack 6 × 1,5 L)</td><td>1 pack</td><td class="td-price">~5 €</td></tr>
+          <tr><td class="td-main">Eau gazeuse (pack 6 × 1,5 L)</td><td>1 pack</td><td class="td-price">~5 €</td></tr>
+          <tr><td class="td-main">Jus de fruits / sodas variés</td><td>Assortiment</td><td class="td-price">~5 €</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="total-card"><span>Total boissons soirée</span><span>~115 €</span></div>
+</div>
+
+<!-- ══════════ DÉCO ══════════ -->
+<div id="deco" class="section">
+  <div class="section-header">
+    <h2>Décoration champêtre</h2>
+    <span class="section-cost">~55 €</span>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Éclairage <span style="font-size:0.75rem;color:var(--ink-faint);font-weight:400;text-transform:none">~23 €</span></div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>Article</th><th>Quantité</th><th style="text-align:right">Coût</th></tr></thead>
+        <tbody>
+          <tr><td class="td-main">Guirlandes LED blanc chaud (2 × 10 m) <span class="td-sub">À suspendre entre arbres, piquets ou façade</span></td><td>2 rouleaux</td><td class="td-price">~15 €</td></tr>
+          <tr><td class="td-main">Photophores + bougies chauffe-plat <span class="td-sub">Sur les tables</span></td><td>8–10 pcs</td><td class="td-price">~8 €</td></tr>
+        </tbody>
+      </table>
+      <div class="note">Guirlandes LED solaires (~10 € sur Action) — évitent de gérer les rallonges en extérieur.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Tables <span style="font-size:0.75rem;color:var(--ink-faint);font-weight:400;text-transform:none">~20 €</span></div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>Article</th><th>Quantité</th><th style="text-align:right">Coût</th></tr></thead>
+        <tbody>
+          <tr><td class="td-main">Nappes lin / toile de jute (ton écru/beige)</td><td>1 par table</td><td class="td-price">~10 €</td></tr>
+          <tr><td class="td-main">Bocaux en verre <span class="td-sub">Récupérer des bocaux à confiture</span></td><td>8–10 pcs</td><td class="td-price">0 €</td></tr>
+          <tr><td class="td-main">Fleurs séchées (pampa, lavande, blé) <span class="td-sub">3–4 bouquets par table</span></td><td>Lot</td><td class="td-price">~10 €</td></tr>
+        </tbody>
+      </table>
+      <div class="note">Fleurs séchées en lot sur Action ou Noz — ~2–3 € le bouquet, résistent parfaitement à l'extérieur.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Ambiance générale <span style="font-size:0.75rem;color:var(--ink-faint);font-weight:400;text-transform:none">~10–15 €</span></div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>Article</th><th style="text-align:right">Coût</th></tr></thead>
+        <tbody>
+          <tr><td class="td-main">Pancarte / ardoise craie "Bienvenue"</td><td class="td-price">~5 €</td></tr>
+          <tr><td class="td-main">Fanions en tissu lin (guirlande DIY)</td><td class="td-price">~5 €</td></tr>
+          <tr><td class="td-main">Seau métal / cagette pour bouteilles <span class="td-sub">Récup ou brocante</span></td><td class="td-price">0–5 €</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="total-card"><span>Total décoration</span><span>~55 €</span></div>
+</div>
+
+<!-- ══════════ BUDGET ══════════ -->
+<div id="budget" class="section">
+  <div class="section-header">
+    <h2>Budget global</h2>
+    <span class="section-cost">~495 € / 500 €</span>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Récapitulatif par poste</div>
+    <div class="card-body">
+      <div class="budget-item"><span class="budget-item-name">Apéritif <span class="budget-item-sub">Cocktail + grignotage + verrines + toasts</span></span><span class="budget-item-val">~95 €</span></div>
+      <div class="budget-item"><span class="budget-item-name">Buffet salé grill <span class="budget-item-sub">Saucisses + brochettes légumes + brochettes viande + matériel</span></span><span class="budget-item-val">~115 €</span></div>
+      <div class="budget-item"><span class="budget-item-name">Dessert <span class="budget-item-sub">Pièce montée choux caramel + salade de fruits</span></span><span class="budget-item-val">~115 €</span></div>
+      <div class="budget-item"><span class="budget-item-name">Boissons soirée <span class="budget-item-sub">Vins (blanc, rosé, rouge) + bières + softs</span></span><span class="budget-item-val">~115 €</span></div>
+      <div class="budget-item"><span class="budget-item-name">Décoration champêtre <span class="budget-item-sub">Guirlandes LED + photophores + nappes + fleurs séchées</span></span><span class="budget-item-val">~55 €</span></div>
+      <div class="budget-item budget-total"><span class="budget-item-name">Total réception</span><span class="budget-item-val">~495 €</span></div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:1.25rem">
+    <div class="stat-card"><div class="stat-label">Budget initial</div><div class="stat-val">500 €</div></div>
+    <div class="stat-card"><div class="stat-label">Total estimé</div><div class="stat-val">~495 €</div></div>
+    <div class="stat-card"><div class="stat-label">Marge imprévus</div><div class="stat-val">~5 €</div></div>
+    <div class="stat-card"><div class="stat-label">Coût / personne</div><div class="stat-val">~16,50 €</div></div>
+  </div>
+
+  <div class="card" style="margin-top:1.25rem">
+    <div class="card-header">Leviers d'optimisation si besoin</div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>Action</th><th style="text-align:right">Économie</th></tr></thead>
+        <tbody>
+          <tr><td class="td-main">Négocier la pièce montée à 70–80 € (artisan local)</td><td class="td-price">~20–30 €</td></tr>
+          <tr><td class="td-main">Passer à 12 bouteilles de vin au lieu de 15</td><td class="td-price">~15 €</td></tr>
+          <tr><td class="td-main">Supprimer les bières variétés / IPA</td><td class="td-price">~10 €</td></tr>
+          <tr><td class="td-main">Supprimer le saumon fumé des toasts</td><td class="td-price">~4 €</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  Réception de Pacs · 30 personnes · Extérieur champêtre · Budget 500 € · Généré avec Claude
+</footer>
+
+<script>
+  function show(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function toggleCheck(row) {
+    const cb = row.querySelector('input[type="checkbox"]');
+    cb.checked = !cb.checked;
+    row.classList.toggle('done', cb.checked);
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const all = document.querySelectorAll('#checklist-items input[type="checkbox"]');
+    const done = [...all].filter(c => c.checked).length;
+    const pct = Math.round((done / all.length) * 100);
+    document.getElementById('check-progress').style.width = pct + '%';
+    document.getElementById('check-count').textContent = done + ' / ' + all.length + ' complétées';
+  }
+</script>
+</body>
+</html>
